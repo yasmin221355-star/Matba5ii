@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موسوعة الطبخ الشاملة 👩‍🍳✨</title>
+    <style>
+        :root {
+            --primary: #ff8fa3;
+            --secondary: #ff4d6d;
+            --accent: #ffccd5;
+            --bg: #fff5f7;
+            --text: #4a4a4a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(255, 143, 163, 0.2);
+            margin-bottom: 40px;
+        }
+
+        h1 { color: var(--secondary); font-size: 3rem; margin: 0; text-shadow: 2px 2px #fff; }
+        .tagline { color: #8a5a65; font-size: 1.2rem; font-weight: bold; }
+
+        /* الأقسام القابلة للطي */
+        .section-container { max-width: 1000px; margin: auto; }
+        
+        .cat-card {
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            border: 2px solid var(--accent);
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .cat-header {
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .cat-header:hover { background: #fffafb; }
+
+        .cat-body {
+            display: none;
+            padding: 25px;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            background: #fffafb;
+            border-top: 1px dashed var(--accent);
+        }
+
+        .cat-body.open { display: flex; }
+
+        /* المكونات */
+        .ing-item {
+            padding: 12px 20px;
+            background: white;
+            border: 1.5px solid var(--accent);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ing-item.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 143, 163, 0.4);
+        }
+
+        /* أزرار التحكم */
+        .control-btns { text-align: center; margin: 40px 0; }
+        .main-btn {
+            padding: 18px 60px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .btn-find { background: var(--secondary); color: white; }
+        .btn-find:hover { transform: translateY(-3px); box-shadow: 0 15px 25px rgba(255, 77, 109, 0.4); }
+
+        /* التبويبات الجاهزة (Menu) */
+        .menu-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-trigger {
+            padding: 12px 25px;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--secondary);
+            transition: 0.3s;
+        }
+
+        .tab-trigger.active { background: var(--primary); color: white; }
+
+        /* كروت الوصفات */
+        .recipes-grid { display: none; max-width: 1000px; margin: auto; }
+        .recipes-grid.active { display: block; animation: fadeIn 0.5s; }
+
+        .recipe-card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-right: 12px solid var(--secondary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            text-align: right;
+        }
+
+        .recipe-card h3 { color: var(--secondary); font-size: 1.8rem; margin-top: 0; }
+        .recipe-card .ingredients-needed { color: #888; font-style: italic; margin-bottom: 15px; }
+        .recipe-card .steps-box {
+            background: #fff5f7;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px dashed var(--primary);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Floating Decoration */
+        .floating { position: fixed; z-index: -1; opacity: 0.2; pointer-events: none; animation: float 10s infinite linear; }
+        @keyframes float { from { transform: translateY(110vh) rotate(0); } to { transform: translateY(-10vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>👩‍🍳 موسوعة مطبخي</h1>
+        <p class="tagline">أكبر دليل وصفات يدوي.. اختاري اللي في تلاجتك أو شوفي اقتراحاتنا الجاهزة ✨</p>
+    </header>
+
+    <div class="section-container">
+        <div class="cat-card">
+            <div class="cat-header" onclick="toggleSection(this)"><span>🍗 قسم البروتين (لحوم وفراخ)</span> <span>➕</span></div>
+            <div class="cat-body">
+                <div class="ing-item" data-name="بانيه">بانيه 🍗</div>
+                <div class="ing-item" data-name="وراك">وراك فراخ 🍗</div>
+                <div class="ing-item" data-name="فرخة">فرخة كاملة 🍗</div>
+                <div class="ing-item" data-name="لحمة مفرومة">لحمة مفرومة 🥩</div>
+                <div class="ing-item" data-name="لحمة مكعبات">لحمة مكعبات 🥩</div>
+                <div class="ing-item" data-name="كبدة">كبدة بلدي 🥩</div>
+                <div class="ing-item" data-name="سجق">سجق شرقي 🌭</div>
+                <div class="ing-item" data-name="جمبري">جمبري 🍤</div>
+                <div class="ing-item" data-name="سمك">سمك 🐟</div>
+                <div class="ing-item" data-name="بيض">بيض 🥚</div>
+            </div>
+        </div>
+
+        <div class="cat-card">
+            <div class="cat-header" onclick="toggleSection(this)"><span>🥬 خضروات التلاجة</span> <span>➕</span></div>
+            <div class="cat-body">
+                <div class="ing-item" data-name="طماطم">طماطم 🍅</div>
+                <div class="ing-item" data-name="بصل">بصل 🧅</div>
+                <div class="ing-item" data-name="ثوم">ثوم 🧄</div>
+                <div class="ing-item" data-name="بطاطس">بطاطس 🥔</div>
+                <div class="ing-item" data-name="فلفل">فلفل رومي 🫑</div>
+                <div class="ing-item" data-name="كوسة">كوسة 🥒</div>
+                <div class="ing-item" data-name="بامية">بامية 🥗</div>
+                <div class="ing-item" data-name="باذنجان">باذنجان 🍆</div>
+                <div class="ing-item" data-name="ليمون">ليمون 🍋</div>
+                <div class="ing-item" data-name="خيار">خيار 🥒</div>
+            </div>
+        </div>
+
+        <div class="cat-card">
+            <div class="cat-header" onclick="toggleSection(this)"><span>🍝 مخزن النشويات والبقوليات</span> <span>➕</span></div>
+            <div class="cat-body">
+                <div class="ing-item" data-name="مكرونة">مكرونة 🍝</div>
+                <div class="ing-item" data-name="أرز">أرز 🍚</div>
+                <div class="ing-item" data-name="شعرية">شعرية 🍜</div>
+                <div class="ing-item" data-name="عدس">عدس أصفر 🥣</div>
+                <div class="ing-item" data-name="فول">فول مدمس 🥣</div>
+                <div class="ing-item" data-name="دقيق">دقيق 🌾</div>
+                <div class="ing-item" data-name="عيش">عيش بلدي 🍞</div>
+            </div>
+        </div>
+
+        <div class="cat-card">
+            <div class="cat-header" onclick="toggleSection(this)"><span>🥛 الألبان والصوصات</span> <span>➕</span></div>
+            <div class="cat-body">
+                <div class="ing-item" data-name="لبن">لبن 🥛</div>
+                <div class="ing-item" data-name="زبادي">زبادي 🥛</div>
+                <div class="ing-item" data-name="صلصة">صلصة طماطم 🥫</div>
+                <div class="ing-item" data-name="جبنة">جبنة 🧀</div>
+                <div class="ing-item" data-name="خل">خل 🍶</div>
+                <div class="ing-item" data-name="دبس رمان">دبس رمان 🍯</div>
+                <div class="ing-item" data-name="مايونيز">مايونيز 🥣</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="control-btns">
+        <button class="main-btn btn-find" onclick="findRecipes()">🔍 قوليلي أطبخ إيه؟</button>
+    </div>
+
+    <hr style="border: 1px dashed var(--primary); margin: 50px 0;">
+
+    <h2 style="text-align: center; color: var(--secondary); font-size: 2.2rem;">💡 منيو الأفكار الجاهزة</h2>
+    
+    <div class="menu-tabs">
+        <button class="tab-trigger active" onclick="openTab('pasta-cat')">🍝 مكرونات</button>
+        <button class="tab-trigger" onclick="openTab('tagen-cat')">🥘 طواجن وصواني</button>
+        <button class="tab-trigger" onclick="openTab('sandwich-cat')">🥪 ساندوتشات</button>
+        <button class="tab-trigger" onclick="openTab('fried-cat')">🍟 مقليات ومقبلات</button>
+        <button class="tab-trigger" onclick="openTab('grilled-cat')">🍢 مشويات</button>
+        <button class="tab-trigger" onclick="openTab('eco-cat')">💰 وجبات توفير</button>
+        <button class="tab-trigger" onclick="openTab('dessert-cat')">🍰 حلويات</button>
+    </div>
+
+    <div id="pasta-cat" class="recipes-grid active">
+        <div class="recipe-card">
+            <h3>🍝 مكرونة بصوص السجق والخلطة</h3>
+            <p class="ingredients-needed">المكونات: سجق، مكرونة، بصل، فلفل، صلصة، ثوم</p>
+            <div class="steps-box">
+                شوحي السجق المقطع في طاسة سخنة، انزلي بالبصل والفلفل المقطعين.. ضيفي فص ثوم مفروم وبعدين الصلصة وشوية مية.. اسلقي المكرونة وصفيها واخلطيها بالصوص الجبار ده.
+            </div>
+        </div>
+        <div class="recipe-card">
+            <h3>🥛 نجرسكو البانيه الغرقانة صوص</h3>
+            <p class="ingredients-needed">المكونات: بانيه، مكرونة، لبن، دقيق، جبنة</p>
+            <div class="steps-box">
+                شوحي قطع البانيه مع بصل وملح وفلفل.. اعملي بشاميل خفيف (معلقتين دقيق عليهم معلقتين زبدة و3 كوبايات لبن).. اخلطي المكرونة بالبانيه وشوية صوص، وحطيها في صينية وعليها باقي الصوص والجبنة ودخليها الفرن تاخد وش.
+            </div>
+        </div>
+    </div>
+
+    <div id="tagen-cat" class="recipes-grid">
+        <div class="recipe-card">
+            <h3>🥘 طاجن مكرونة باللحمة المفرومة (زي المحلات)</h3>
+            <p class="ingredients-needed">المكونات: لحمة مفرومة، مكرونة قلم، صلصة ثقيلة، بصل</p>
+            <div class="steps-box">
+                عصجي اللحمة المفرومة بالبصل والبهارات.. في قاع الطاجن حطي اللحمة، وفوقها المكرونة (من غير سلق!).. صبي عليها صلصة متبلة ومغلية لحد ما تغطي المكرونة.. غطي بفايل ودخليها فرن سخن 35 دقيقة واقلبيها.
+            </div>
+        </div>
+        <div class="recipe-card">
+            <h3>🥔 صينية بطاطس بالفراخ (دايبة)</h3>
+            <p class="ingredients-needed">المكونات: وراك فراخ، بطاطس، عصير طماطم، بصل حلقات</p>
+            <div class="steps-box">
+                تبلي الفراخ بملح وفلفل.. في صينية رصي حلقات البطاطس والبصل وفوقهم الفراخ.. صبي عصير الطماطم مع معلقة سمنة وفص ثوم.. سيبيها تاخد غلوة على البوتاجاز وبعدين كملي سواها في الفرن لحد ما تحمر.
+            </div>
+        </div>
+    </div>
+
+    <div id="sandwich-cat" class="recipes-grid">
+        <div class="recipe-card">
+            <h3>🌯 شاورما بانيه إكسبريس</h3>
+            <p class="ingredients-needed">المكونات: بانيه، زبادي، خل، بصل، فلفل، عيش</p>
+            <div class="steps-box">
+                قطعي البانيه شرايح رفيعة، تبليها بزبادي وخل وبهارات شاورما.. في طاسة فيها زيت سخن جداً انزلي بالفراخ وشوحيها، وفي الآخر ضيفي شرايح البصل والفلفل.. قدميها في عيش سوري أو كيزر مع تومية.
+            </div>
+        </div>
+        <div class="recipe-card">
+            <h3>🥩 كبدة إسكندراني أصلية</h3>
+            <p class="ingredients-needed">المكونات: كبدة شرايح، ثوم كتير، فلفل حامي، ليمون، خل</p>
+            <div class="steps-box">
+                سخني الزيت كويس، انزلي بالثوم والفلفل المقطع، وبعدين الكبدة.. قلبي بسرعة على نار عالية، وضيفي الملح والكمون والكزبرة.. في الآخر طفي بالخل وعصرة ليمون.
+            </div>
+        </div>
+    </div>
+
+    <div id="fried-cat" class="recipes-grid">
+        <div class="recipe-card">
+            <h3>🍤 جمبري مقلي كرسبي</h3>
+            <p class="ingredients-needed">المكونات: جمبري، دقيق، نشا، بهارات سمك</p>
+            <div class="steps-box">
+                تبلي الجمبري بثوم وليمون وكمون.. اعملي عجينة سايلة من دقيق ونشا ومية وبهارات.. حطي الجمبري في العجينة وبعدين في دقيق ناشف واقليه في زيت غزير لونه هيبقى ذهبي وقرمشته خيالية.
+            </div>
+        </div>
+    </div>
+
+    <div id="grilled-cat" class="recipes-grid">
+        <div class="recipe-card">
+            <h3>🍢 كفتة الحاتي المظبوطة</h3>
+            <p class="ingredients-needed">المكونات: لحمة مفرومة، بصل مصفى، بقدونس، قطعة فحم</p>
+            <div class="steps-box">
+                اعجني اللحمة المفرومة مع تفل البصل (من غير المية) وملح وفلفل.. صبعيها على معلقة خشب.. رصيها في صينية ودخليها فرن عالي.. أول ما تستوي ولعي فحمة وحطيها في ورق فايل نص الصينية ونقطة زيت وغطيها بسرعة.
+            </div>
+        </div>
+    </div>
+
+    <div id="eco-cat" class="recipes-grid">
+        <div class="recipe-card">
+            <h3>🥣 كشري أصفر (عدس وبصل)</h3>
+            <p class="ingredients-needed">المكونات: أرز، عدس أصفر، بصل، بيض مسلوق</p>
+            <div class="steps-box">
+                اخلطي الأرز والعدس واغسليهم.. شوحي بصلة في زيت وانزلي بالرز والعدس وشوحيهم وضيفي المية والملح.. قدميه مع بيض مسلوق ومدحرج في السمنة وبطاطس محمرة.
+            </div>
+        </div>
+        <div class="recipe-card">
+            <h3>🍆 مسقعة اقتصادية تجوع</h3>
+            <p class="ingredients-needed">المكونات: باذنجان، فلفل، ثوم، صلصة، خل</p>
+            <div class="steps-box">
+                اقلي الباذنجان والفلفل.. في طاسة تانية شوحي ثوم وانزلي بالصلصة وشوية خل.. رصي الباذنجان في الصلصة وسيبيه ياخد غلوة.. طعمها يجنن سخنة أو باردة.
+            </div>
+        </div>
+    </div>
+
+    <div id="dessert-cat" class="recipes-grid">
+        <div class="recipe-card">
+            <h3>🍮 أرز بلبن زي المحلات</h3>
+            <p class="ingredients-needed">المكونات: أرز، لبن، سكر، قشطة، نشا</p>
+            <div class="steps-box">
+                اسلقي نص كوباية رز في كوبايتين مية لحد ما يشربها.. ضيفي لتر لبن والسكر والقشطة.. أول ما يغلي ضوبي معلقة نشا في شوية لبن وضيفيهم.. قلبي لحد ما يتقل وصبيه في أطباق.
+            </div>
+        </div>
+    </div>
+
+    <div id="search-results" class="recipes-grid">
+        <h2 style="color: var(--secondary);">🎯 وصفات لقيتها بناءً على مكوناتك:</h2>
+        <div id="matches-area"></div>
+    </div>
+
+    <script>
+        // دالة فتح وإغلاق الأقسام
+        function toggleSection(header) {
+            const body = header.nextElementSibling;
+            body.classList.toggle('open');
+            header.querySelector('span:last-child').innerText = body.classList.contains('open') ? '➖' : '➕';
+        }
+
+        // تفعيل اختيار المكونات
+        document.querySelectorAll('.ing-item').forEach(item => {
+            item.addEventListener('click', () => {
+                item.classList.toggle('active');
+            });
+        });
+
+        // دالة تبديل التبويبات الجاهزة
+        function openTab(tabId) {
+            document.querySelectorAll('.recipes-grid').forEach(grid => grid.classList.remove('active'));
+            document.querySelectorAll('.tab-trigger').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            // إخفاء نتائج البحث لو بنقلب في المنيو
+            document.getElementById('search-results').classList.remove('active');
+        }
+
+        // دالة البحث اليدوي عن وصفات تطابق المكونات
+        function findRecipes() {
+            const selected = Array.from(document.querySelectorAll('.ing-item.active')).map(i => i.getAttribute('data-name'));
+            
+            if(selected.length === 0) {
+                alert("نقي المكونات اللي عندك الأول يا ست الكل! 🌸");
+                return;
+            }
+
+            const matchesArea = document.getElementById('matches-area');
+            matchesArea.innerHTML = ""; // مسح النتائج القديمة
+            
+            // إخفاء كل الجريدات التانية
+            document.querySelectorAll('.recipes-grid').forEach(grid => grid.classList.remove('active'));
+            
+            // البحث في كل الوصفات الموجودة في الصفحة
+            const allRecipes = document.querySelectorAll('.recipe-card');
+            let found = false;
+
+            allRecipes.forEach(recipe => {
+                const ingredientsText = recipe.querySelector('.ingredients-needed').innerText;
+                // فحص إذا كان أي من المكونات المختارة موجود في نص المكونات المطلوبة
+                const isMatch = selected.some(ing => ingredientsText.includes(ing));
+
+                if(isMatch) {
+                    const clone = recipe.cloneNode(true);
+                    matchesArea.appendChild(clone);
+                    found = true;
+                }
+            });
+
+            const resultsContainer = document.getElementById('search-results');
+            resultsContainer.classList.add('active');
+
+            if(!found) {
+                matchesArea.innerHTML = "<p style='text-align:center; font-weight:bold;'>للأسف ملقيتش وصفة مطابقة بالظبط للمكونات دي، بس شوفي المنيو الجاهز أكيد فيه حاجة هتعجبك! ✨</p>";
+            }
+
+            window.scrollTo({ top: resultsContainer.offsetTop - 50, behavior: 'smooth' });
+        }
+
+        // إضافة انميشن الإيموجي الطاير
+        const icons = ['🍕','🍗','🍅','🍰','🥣','🥩'];
+        for(let i=0; i<10; i++) {
+            let div = document.createElement('div');
+            div.className = 'floating';
+            div.innerText = icons[Math.floor(Math.random()*icons.length)];
+            div.style.left = Math.random() * 100 + "vw";
+            div.style.animationDelay = Math.random() * 5 + "s";
+            div.style.fontSize = Math.random() * 20 + 20 + "px";
+            document.body.appendChild(div);
+        }
+    </script>
+</body>
+</html>
